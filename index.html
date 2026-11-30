@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Alpina Unificado</title>
+    <style>
+:root {
+    --bg-main: #0f111a;
+    --bg-card: rgba(26, 31, 46, 0.7);
+    --bg-card-hover: rgba(35, 41, 60, 0.8);
+    --border-color: rgba(255, 255, 255, 0.05);
+    
+    --text-primary: #ffffff;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    --accent-primary: #3b82f6;
+    --accent-secondary: #8b5cf6;
+    
+    --color-success: #10b981;
+    --color-danger: #ef4444;
+    --color-warning: #f59e0b;
+    --color-info: #3b82f6;
+
+    --font-family: 'Inter', sans-serif;
+    --transition: all 0.3s ease;
+}
+
+[data-theme="light"] {
+    --bg-main: #f8fafc;
+    --bg-card: rgba(255, 255, 255, 0.75);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
+    --border-color: rgba(15, 23, 42, 0.08);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 80%;
+}
+
+body {
+    zoom: 0.95;
+    font-family: var(--font-family);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    /* Subtle background gradient */
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+}
+
+/* Layout */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Placa split layout */
+.placa-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.placa-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 420px;
+}
+
+/* Responsiveness */
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-right: 1px solid var(--border-color);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 3rem;
+    color: var(--accent-primary);
+}
+
+.logo h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    position: relative;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: var(--transition);
+    position: relative;
+    z-index: 1;
+}
+
+.nav-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 0.75rem;
+    transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1), height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+}
+
+.nav-item.active {
+    color: var(--accent-primary);
+}
+
+.sidebar-footer {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 2rem 3rem;
+    overflow-y: auto;
+}
+
+/* Header */
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.25rem;
+}
+
+.header-title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.header-title .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    color: var(--text-primary);
+}
+
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+}
+
+/* KPIs Layout */
+.top-kpis-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.kpi-row {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.kpi-row-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.kpi-row-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.kpi-val-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 2px solid rgba(100, 116, 139, 0.5);
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.8rem;
+    transition: var(--transition);
+    box-shadow: 0 5px 15px -5px rgba(0, 0, 0, 0.1);
+}
+
+.kpi-val-card--accent {
+    border-color: rgba(59, 130, 246, 0.6);
+    border-width: 2px;
+    background: rgba(59, 130, 246, 0.07);
+}
+
+.kpi-val-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.kpi-val-label {
+    font-size: 0.62rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 0.15rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.15rem;
+}
+
+.kpi-val-card--accent .kpi-val-label {
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+
+.kpi-val-number {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+}
+
+.kpi-val-number--danger { color: #f87171; }
+.kpi-val-number--success { color: #34d399; }
+.kpi-val-number--warning { color: #fbbf24; }
+
+/* Charts Grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0.75rem;
+}
+
+.span-1 { grid-column: span 1; }
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-12 { grid-column: span 12; }
+
+.chart-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 0.85rem;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 5px 15px -5px rgba(0, 0, 0, 0.1);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.chart-header h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.chart-actions {
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.chart-actions:hover {
+    color: var(--text-primary);
+}
+
+.chart-body {
+    zoom: 0.95;
+    position: relative;
+    width: 100%;
+}
+
+/* Rechazos por Placa Table */
+.table-card {
+    overflow: hidden;
+}
+
+.table-wrapper {
+    overflow-y: auto;
+    max-height: 360px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.data-table thead {
+    position: sticky;
+    top: 0;
+    background: rgba(59, 130, 246, 0.15);
+    z-index: 1;
+}
+
+.data-table th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    color: var(--text-primary);
+    font-weight: 800;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table tbody tr {
+    transition: background 0.2s ease;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.data-table td {
+    padding: 0.7rem 1rem;
+    color: var(--text-secondary);
+    vertical-align: middle;
+}
+
+.row-num {
+    color: var(--text-muted);
+    width: 30px;
+}
+
+.badge-placa {
+    display: inline-block;
+    background: rgba(139, 92, 246, 0.15);
+    color: #a78bfa;
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+}
+
+.val-currency {
+    font-weight: 600;
+    color: var(--text-primary) !important;
+}
+
+.pct-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.pct-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    min-width: 2px;
+    max-width: 100px;
+    transition: width 0.4s ease;
+}
+
+/* Scrollbar styling for table */
+.table-wrapper::-webkit-scrollbar {
+    width: 5px;
+}
+.table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 999px;
+}
+@media (max-width: 1024px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    .span-2 {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.5rem;
+    }
+    .main-content {
+        padding: 1.5rem;
+    }
+}
+
+
+/* Top KPI Cards (Row 1) Emphasized */
+.kpi-row-3 .kpi-val-card {
+    padding: 1rem 1.25rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+}
+
+.kpi-row-3 .kpi-val-label {
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    margin-bottom: 0.3rem;
+}
+
+.kpi-row-3 .kpi-val-number {
+    font-size: 1.7rem;
+}
+
+</style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+</head>
+<body>
+    
+    <div style="background:#0f172a; padding: 10px; display:flex; gap: 10px; border-bottom: 2px solid #1e293b;">
+        <button id="btnTabRechazos" onclick="switchTab('Rechazos')" style="padding:10px 20px; font-weight:bold; cursor:pointer; background:#00a4e4; color:white; border:none; border-radius:5px;">Dashboard Rechazos</button>
+        <button id="btnTabDevoluciones" onclick="switchTab('Devoluciones')" style="padding:10px 20px; font-weight:bold; cursor:pointer; background:#1e293b; color:white; border:none; border-radius:5px;">Dashboard Devoluciones</button>
+    </div>
+    <div id="tabRechazos">
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Rechazos</h1>
+                    
+                    <p class="subtitle">Analisis detallado de Ventas vs Rechazos</p>
+                </div>
+                <div class="header-actions">
+                    
+                      <button id="themeToggleBtn" class="btn btn-outline" style="border-color: var(--border-color); padding: 0.6rem;"><i data-lucide="sun"></i></button>
+                    <button id="clearFiltersBtn" class="btn btn-outline" style="border-color: #ef4444; color: #ef4444; opacity: 0.5; cursor: not-allowed;"><i data-lucide="x-circle"></i> Limpiar Filtros</button>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <input type="date" id="dateStart" class="btn btn-outline" style="background-color: var(--bg-card); color: var(--text-primary); cursor: pointer;" title="Fecha Inicial">
+                        <span style="color: var(--text-muted);">a</span>
+                        <input type="date" id="dateEnd" class="btn btn-outline" style="background-color: var(--bg-card); color: var(--text-primary); cursor: pointer;" title="Fecha Final">
+                    </div>
+                </div>
+            </header>
+
+            <section id="overview" class="top-kpis-wrapper">
+                <!-- Row 1 -->
+                <div class="kpi-row kpi-row-3">
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">VENTA BRUTA</div>
+                        <div class="kpi-val-number" id="kpi-venta-bruta">$0</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">TOTAL RECHAZO</div>
+                        <div class="kpi-val-number kpi-val-number--danger" id="kpi-rechazo-val">$0</div>
+                    </div>
+                    <div class="kpi-val-card kpi-val-card--accent">
+                        <div class="kpi-val-label">RATIO DE RECHAZOS $</div>
+                        <div class="kpi-val-number" id="kpi-ratio">0%</div>
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="kpi-row kpi-row-4">
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">TOTAL PEDIDOS</div>
+                        <div class="kpi-val-number" id="kpi-total-pedidos">0</div>
+                        <div class="kpi-val-pct" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; visibility: hidden;">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">PEDIDOS ENTREGADOS</div>
+                        <div class="kpi-val-number kpi-val-number--success" id="kpi-entregados">0</div>
+                        <div class="kpi-val-pct" id="kpi-entregados-pct" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">RECHAZOS TOTAL</div>
+                        <div class="kpi-val-number kpi-val-number--danger" id="kpi-rechazos-total">0</div>
+                        <div class="kpi-val-pct" id="kpi-rechazos-total-pct" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">RECHAZOS PARCIALES</div>
+                        <div class="kpi-val-number kpi-val-number--warning" id="kpi-rechazos-parciales">0</div>
+                        <div class="kpi-val-pct" id="kpi-rechazos-parciales-pct" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">0%</div>
+                    </div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="kpi-row kpi-row-4">
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">CUMPLIMIENTO PEDIDOS</div>
+                        <div class="kpi-val-number kpi-val-number--success" id="kpi-cumplimiento-pct">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">RECHAZO PEDIDOS</div>
+                        <div class="kpi-val-number kpi-val-number--danger" id="kpi-rechazo-pct">0%</div>
+                    </div>
+                    <div class="kpi-val-card" style="grid-column: span 2;">
+                        <div class="kpi-val-label">RECHAZOS POR RESPONSABLE</div>
+                        <div class="stacked-bar-wrapper" style="margin-top: 10px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+                                <span style="color: #ef4444; font-weight: bold; cursor: pointer;" onclick="toggleFilter('responsable', 'COMERCIAL')">COMERCIAL: <span id="resp-comercial-pct">0%</span></span>
+                                <span style="color: #3b82f6; font-weight: bold; cursor: pointer;" onclick="toggleFilter('responsable', 'LOGISTICA')">LOGISTICA: <span id="resp-logistica-pct">0%</span></span>
+                            </div>
+                            <div style="width: 100%; height: 16px; border-radius: 8px; overflow: hidden; display: flex; background: rgba(255,255,255,0.05);">
+                                <div id="bar-comercial" style="width: 0%; background: #ef4444; transition: width 0.8s ease; cursor: pointer;" onclick="toggleFilter('responsable', 'COMERCIAL')" title="Filtrar por COMERCIAL"></div>
+                                <div id="bar-logistica" style="width: 0%; background: #3b82f6; transition: width 0.8s ease; cursor: pointer;" onclick="toggleFilter('responsable', 'LOGISTICA')" title="Filtrar por LOGISTICA"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-grid" id="chartsGrid">
+
+                <div id="oficina" class="chart-card table-card span-3">
+                    <div class="chart-header">
+                        <h3>Rechazos por Oficina de Ventas</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="oficinaChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="cdr" class="chart-card table-card span-3">
+                    <div class="chart-header">
+                        <h3>Rechazos por CDR</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="cdrChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="rechazos" class="chart-card span-6">
+                    <div class="chart-header">
+                        <h3>Top Motivos de Rechazo</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+                        <div style="height: 550px; position: relative;">
+                            <canvas id="motivoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="canal" class="chart-card table-card span-4">
+                    <div class="chart-header">
+                        <h3>Rechazos por Canal</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="canalChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="clientes" class="chart-card table-card span-4">
+                    <div class="chart-header">
+                        <h3>Top 10 Puntos de Venta (Clientes)</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="clienteChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="responsable-pago" class="chart-card table-card span-4">
+                    <div class="chart-header">
+                        <h3>Top 10 Responsable de pago</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="responsablePagoChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="reportes" class="chart-card table-card span-12">
+                    <div class="chart-header">
+                        <h3>Top 15 Productos Rechazados</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+                        <div style="height: 450px; position: relative;">
+                            <canvas id="productoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ventas" class="chart-card span-12">
+                    <div class="chart-header">
+                        <h3>Tendencia Ventas vs Rechazos ($)</h3>
+                    </div>
+                    <div class="chart-body" style="height:22rem;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="tabla-tendencia" class="chart-card table-card span-12">
+                    <div class="chart-header">
+                        <h3>Resumen por Mes de Operación</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="trendTable">
+                            <thead>
+                                <tr>
+                                    <th>Mes de Operación</th>
+                                    <th style="text-align: right;">Venta Bruta</th>
+                                    <th style="text-align: right;">Rechazo $</th>
+                                    <th style="text-align: right;">% Rechazo</th>
+                                    <th style="text-align: right;">Cumplimiento Pedidos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    
+    
+</div>
+    <div id="tabDevoluciones" style="display:none;">
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Devoluciones</h1>
+                    
+                    <p class="subtitle">Análisis detallado de Ventas vs Devoluciones</p>
+                </div>
+                <div class="header-actions">
+                    
+                      <button id="themeToggleBtn_dev" class="btn btn-outline" style="border-color: var(--border-color); padding: 0.6rem;"><i data-lucide="sun"></i></button>
+                    <button id="clearFiltersBtn_dev" class="btn btn-outline" style="border-color: #ef4444; color: #ef4444; opacity: 0.5; cursor: not-allowed;"><i data-lucide="x-circle"></i> Limpiar Filtros</button>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <input type="date" id="dateStart_dev" class="btn btn-outline" style="background-color: var(--bg-card); color: var(--text-primary); cursor: pointer;" title="Fecha Inicial">
+                        <span style="color: var(--text-muted);">a</span>
+                        <input type="date" id="dateEnd_dev" class="btn btn-outline" style="background-color: var(--bg-card); color: var(--text-primary); cursor: pointer;" title="Fecha Final">
+                    </div>
+                </div>
+            </header>
+
+            <section id="overview_dev" class="top-kpis-wrapper">
+                <!-- Row 1 -->
+                <div class="kpi-row kpi-row-3">
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">VENTA BRUTA</div>
+                        <div class="kpi-val-number" id="kpi-venta-bruta_dev">$0</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">TOTAL DEVOLUCIONES</div>
+                        <div class="kpi-val-number kpi-val-number--danger" id="kpi-rechazo-val_dev">$0</div>
+                    </div>
+                    <div class="kpi-val-card kpi-val-card--accent">
+                        <div class="kpi-val-label">RATIO DE DEVOLUCIONES $</div>
+                        <div class="kpi-val-number" id="kpi-ratio_dev">0%</div>
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="kpi-row kpi-row-4">
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">TOTAL PEDIDOS</div>
+                        <div class="kpi-val-number" id="kpi-total-pedidos_dev">0</div>
+                        <div class="kpi-val-pct" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; visibility: hidden;">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">PEDIDOS ENTREGADOS</div>
+                        <div class="kpi-val-number kpi-val-number--success" id="kpi-entregados_dev">0</div>
+                        <div class="kpi-val-pct" id="kpi-entregados-pct_dev" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">DEVOLUCIONES TOTALES</div>
+                        <div class="kpi-val-number kpi-val-number--danger" id="kpi-rechazos-total_dev">0</div>
+                        <div class="kpi-val-pct" id="kpi-rechazos-total-pct_dev" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">DEVOLUCIONES PARCIALES</div>
+                        <div class="kpi-val-number kpi-val-number--warning" id="kpi-rechazos-parciales_dev">0</div>
+                        <div class="kpi-val-pct" id="kpi-rechazos-parciales-pct_dev" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">0%</div>
+                    </div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="kpi-row kpi-row-4">
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">CUMPLIMIENTO PEDIDOS</div>
+                        <div class="kpi-val-number kpi-val-number--success" id="kpi-cumplimiento-pct_dev">0%</div>
+                    </div>
+                    <div class="kpi-val-card">
+                        <div class="kpi-val-label">DEVOLUCIÓN PEDIDOS</div>
+                        <div class="kpi-val-number kpi-val-number--danger" id="kpi-rechazo-pct_dev">0%</div>
+                    </div>
+                    <div class="kpi-val-card" style="grid-column: span 2;">
+                        <div class="kpi-val-label">DEVOLUCIONES POR RESPONSABLE</div>
+                        <div class="stacked-bar-wrapper" style="margin-top: 10px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+                                <span style="color: #ef4444; font-weight: bold; cursor: pointer;" onclick="toggleFilter('responsable', 'COMERCIAL')">COMERCIAL: <span id="resp-comercial-pct_dev">0%</span></span>
+                                <span style="color: #3b82f6; font-weight: bold; cursor: pointer;" onclick="toggleFilter('responsable', 'LOGISTICA')">LOGISTICA: <span id="resp-logistica-pct_dev">0%</span></span>
+                            </div>
+                            <div style="width: 100%; height: 16px; border-radius: 8px; overflow: hidden; display: flex; background: rgba(255,255,255,0.05);">
+                                <div id="bar-comercial_dev" style="width: 0%; background: #ef4444; transition: width 0.8s ease; cursor: pointer;" onclick="toggleFilter('responsable', 'COMERCIAL')" title="Filtrar por COMERCIAL"></div>
+                                <div id="bar-logistica_dev" style="width: 0%; background: #3b82f6; transition: width 0.8s ease; cursor: pointer;" onclick="toggleFilter('responsable', 'LOGISTICA')" title="Filtrar por LOGISTICA"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-grid" id="chartsGrid_dev">
+
+                <div id="oficina_dev" class="chart-card table-card span-3">
+                    <div class="chart-header">
+                        <h3>Devoluciones por Oficina de Ventas</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="oficinaChart_dev"></canvas>
+                    </div>
+                </div>
+
+                <div id="cdr_dev" class="chart-card table-card span-3">
+                    <div class="chart-header">
+                        <h3>Devoluciones por CDR</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="cdrChart_dev"></canvas>
+                    </div>
+                </div>
+
+                <div id="rechazos_dev" class="chart-card span-6">
+                    <div class="chart-header">
+                        <h3>Top Motivos de Devolución</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+                        <div style="height: 550px; position: relative;">
+                            <canvas id="motivoChart_dev"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="canal_dev" class="chart-card table-card span-4">
+                    <div class="chart-header">
+                        <h3>Devoluciones por Canal</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="canalChart_dev"></canvas>
+                    </div>
+                </div>
+
+                <div id="clientes_dev" class="chart-card table-card span-4">
+                    <div class="chart-header">
+                        <h3>Top 10 Puntos de Venta (Clientes)</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="clienteChart_dev"></canvas>
+                    </div>
+                </div>
+
+                <div id="responsable-pago_dev" class="chart-card table-card span-4">
+                    <div class="chart-header">
+                        <h3>Top 10 Responsable de pago</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem;">
+                        <canvas id="responsablePagoChart_dev"></canvas>
+                    </div>
+                </div>
+
+                <div id="reportes_dev" class="chart-card table-card span-12">
+                    <div class="chart-header">
+                        <h3>Top 15 Productos Devueltos</h3>
+                        <div class="chart-actions"><i data-lucide="more-horizontal"></i></div>
+                    </div>
+                    <div class="chart-body" style="height:18rem; overflow-y: auto; overflow-x: hidden; padding-right: 4px;">
+                        <div style="height: 450px; position: relative;">
+                            <canvas id="productoChart_dev"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ventas_dev" class="chart-card span-12">
+                    <div class="chart-header">
+                        <h3>Tendencia Ventas vs Devoluciones ($)</h3>
+                    </div>
+                    <div class="chart-body" style="height:22rem;">
+                        <canvas id="trendChart_dev"></canvas>
+                    </div>
+                </div>
+
+                <div id="tabla-tendencia_dev" class="chart-card table-card span-12">
+                    <div class="chart-header">
+                        <h3>Resumen por Mes de Operación</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="trendTable_dev">
+                            <thead>
+                                <tr>
+                                    <th>Mes de Operación</th>
+                                    <th style="text-align: right;">Venta Bruta</th>
+                                    <th style="text-align: right;">Devolución $</th>
+                                    <th style="text-align: right;">% Devolución</th>
+                                    <th style="text-align: right;">Cumplimiento Pedidos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    
+    
+</div>
+    
+    
+    <div id="loadingOverlay" style="position:fixed;inset:0;background:#0f172a;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:sans-serif;">
+        <h2>Cargando Dashboard...</h2>
+        <p style="color:#94a3b8;">Descargando datos actualizados</p>
+    </div>
+    <script>
+      window.dashboardData = {};
+
+      async function loadCompressedData() {
+          try {
+              const resp = await fetch('data.json.gz?v=' + Date.now());
+              if (!resp.ok) throw new Error('No se pudo cargar data.json.gz');
+              const ds = new DecompressionStream('gzip');
+              const decompressedStream = resp.body.pipeThrough(ds);
+              const text = await new Response(decompressedStream).text();
+              window.dashboardData = JSON.parse(text);
+
+              document.getElementById('loadingOverlay').style.display = 'none';
+              if (typeof window.initRechazos === 'function') window.initRechazos();
+              if (typeof window.initDevoluciones === 'function') window.initDevoluciones();
+          } catch (err) {
+              document.getElementById('loadingOverlay').innerHTML =
+                  '<h2 style="color:#ef4444;">Error al cargar datos</h2><p>' + err.message + '</p>';
+          }
+      }
+
+      window.addEventListener('DOMContentLoaded', loadCompressedData);
+
+      function switchTab(tab) {
+          document.getElementById('tabRechazos').style.display = tab === 'Rechazos' ? 'block' : 'none';
+          document.getElementById('tabDevoluciones').style.display = tab === 'Devoluciones' ? 'block' : 'none';
+          document.getElementById('btnTabRechazos').style.background = tab === 'Rechazos' ? '#00a4e4' : '#1e293b';
+          document.getElementById('btnTabDevoluciones').style.background = tab === 'Devoluciones' ? '#00a4e4' : '#1e293b';
+      }
+    </script>
+    
+    <script>
+class CompressedTable {
+        constructor(compressed, fallbackKeys) {
+            this.keys = compressed ? (compressed.keys || fallbackKeys) : fallbackKeys;
+            this.dicts = compressed ? compressed.dicts : [];
+            this.cols = compressed ? compressed.data : [];
+            this.length = this.cols && this.cols[0] ? this.cols[0].length : 0;
+            this.numCols = this.cols ? this.cols.length : 0;
+        }
+
+        getFilteredRechazos(currentFilters, ignoreDim = null) {
+            return {
+                forEach: (callback) => {
+                    if (this.length === 0) return;
+                    const obj = {};
+                    for (let i = 0; i < this.length; i++) {
+                        for (let c = 0; c < this.numCols; c++) {
+                            const val = this.cols[c][i];
+                            obj[this.keys[c]] = (typeof val === 'number' && this.dicts[c] && this.dicts[c].length > 0) ? this.dicts[c][val] : val;
+                        }
+                        if (ignoreDim !== 'responsable' && currentFilters.responsable && obj.responsable !== currentFilters.responsable) continue;
+                        if (ignoreDim !== 'motivo' && currentFilters.motivo && obj.motivo !== currentFilters.motivo) continue;
+                        if (ignoreDim !== 'producto' && currentFilters.producto && obj.producto !== currentFilters.producto) continue;
+                        if (ignoreDim !== 'canal' && currentFilters.canal && obj.canal !== currentFilters.canal) continue;
+                        if (ignoreDim !== 'cliente' && currentFilters.cliente && obj.cliente !== currentFilters.cliente) continue;
+                        if (ignoreDim !== 'resp_pago' && currentFilters.resp_pago && obj.resp_pago !== currentFilters.resp_pago) continue;
+                        if (ignoreDim !== 'cdr' && currentFilters.cdr && obj.cdr !== currentFilters.cdr) continue;
+                        if (ignoreDim !== 'oficina' && currentFilters.oficina && obj.oficina !== currentFilters.oficina) continue;
+                        if (ignoreDim !== 'fecha' && currentFilters.fechaInicio && obj.fecha < currentFilters.fechaInicio) continue;
+                        if (ignoreDim !== 'fecha' && currentFilters.fechaFin && obj.fecha > currentFilters.fechaFin) continue;
+                        callback(obj);
+                    }
+                }
+            };
+        }
+
+        getFilteredVentas(currentFilters, ignoreDim = null) {
+            return {
+                forEach: (callback) => {
+                    if (this.length === 0) return;
+                    const obj = {};
+                    for (let i = 0; i < this.length; i++) {
+                        for (let c = 0; c < this.numCols; c++) {
+                            const val = this.cols[c][i];
+                            obj[this.keys[c]] = (typeof val === 'number' && this.dicts[c] && this.dicts[c].length > 0) ? this.dicts[c][val] : val;
+                        }
+                        if (ignoreDim !== 'canal' && currentFilters.canal && obj.canal !== currentFilters.canal) continue;
+                        if (ignoreDim !== 'cliente' && currentFilters.cliente && obj.cliente !== currentFilters.cliente) continue;
+                        if (ignoreDim !== 'resp_pago' && currentFilters.resp_pago && obj.resp_pago !== currentFilters.resp_pago) continue;
+                        if (ignoreDim !== 'cdr' && currentFilters.cdr && obj.cdr !== currentFilters.cdr) continue;
+                        if (ignoreDim !== 'oficina' && currentFilters.oficina && obj.oficina !== currentFilters.oficina) continue;
+                        if (ignoreDim !== 'fecha' && currentFilters.fechaInicio && obj.fecha < currentFilters.fechaInicio) continue;
+                        if (ignoreDim !== 'fecha' && currentFilters.fechaFin && obj.fecha > currentFilters.fechaFin) continue;
+                        callback(obj);
+                    }
+                }
+            };
+        }
+    }
+</script>
+    <script>
+(function() {
+
+    function decompressTable(compressed, fallbackKeys) {
+        if (!compressed || !compressed.data) return [];
+        const keys = compressed.keys || fallbackKeys;
+        const dicts = compressed.dicts;
+        const cols = compressed.data;
+        if (!cols || cols.length === 0) return [];
+        const numRows = cols[0].length;
+        
+        const rows = new Array(numRows);
+        for (let i = 0; i < numRows; i++) {
+            const obj = {};
+            for (let c = 0; c < cols.length; c++) {
+                const val = cols[c][i];
+                obj[keys[c]] = (typeof val === 'number' && dicts[c] && dicts[c].length > 0) ? dicts[c][val] : val;
+            }
+            rows[i] = obj;
+        }
+        return rows;
+    }
+    
+// Initialize Lucide icons
+lucide.createIcons();
+
+const safeStorage = {
+    getItem: (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } },
+    setItem: (key, val) => { try { localStorage.setItem(key, val); } catch (e) {} },
+    removeItem: (key) => { try { localStorage.removeItem(key); } catch (e) {} }
+};
+
+let currentFilters = {
+    responsable: null,
+    motivo: null,
+    producto: null,
+    canal: null,
+    cliente: null,
+    resp_pago: null,
+    cdr: null,
+    oficina: null,
+    fechaInicio: safeStorage.getItem('fechaInicio') || null,
+    fechaFin: safeStorage.getItem('fechaFin') || null
+};
+
+let rawRechazos = new CompressedTable(dashboardData.rechazos_compressed, ['fecha','producto','motivo','responsable','canal','cliente','resp_pago','cdr','oficina','valor','factura','tipo']);
+let rawVentas = new CompressedTable(dashboardData.ventas_compressed, ['fecha','canal','cliente','resp_pago','cdr','oficina','valor','pedidos']);
+let initialKpis = {};
+let baseTrendData = [];
+let baseCdrData = [];
+let baseOficinaData = [];
+
+// Chart Instances
+let gaugeCumplimientoChart, gaugeRechazoChart, trendChart, motivoChart, responsableChart, productoChart, canalChart, clienteChart, responsablePagoChart, cdrChart, oficinaChart;
+
+window.initRechazos = function() { window.onerror = function(msg, url, lineNo, columnNo, error) { document.body.innerHTML = '<div style="color:white;background:red;padding:20px;z-index:9999;position:fixed;top:0;left:0;width:100%;">' + msg + ' ' + lineNo + '</div>'; return false; };
+    // Check if dashboardData exists (loaded via data.js)
+    if (typeof dashboardData === 'undefined') {
+        document.body.innerHTML = '<div style="color:white;background:red;font-size:24px;padding:20px;z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%">Error: dashboardData is undefined. data.js failed to load.</div>'; console.error("No se pudo cargar dashboardData. Verifica data.js");
+        return;
+    }
+
+    rawRechazos = new CompressedTable(dashboardData.rechazos_compressed, ['fecha','producto','motivo','responsable','canal','cliente','resp_pago','cdr','oficina','valor','factura','tipo']);
+    rawVentas = new CompressedTable(dashboardData.ventas_compressed, ['fecha','canal','cliente','resp_pago','cdr','oficina','valor','pedidos']);
+    initialKpis = dashboardData.kpis || {};
+    baseTrendData = [...(dashboardData.trend_data || [])].sort((a,b) => a.fecha.localeCompare(b.fecha));
+    baseCdrData = dashboardData.cdr_data || [];
+    baseOficinaData = dashboardData.oficina_data || [];
+
+    if (baseTrendData.length > 0 && !currentFilters.fechaInicio && !currentFilters.fechaFin) {
+        const lastDate = baseTrendData[baseTrendData.length - 1].fecha;
+        const lastMonth = lastDate.substring(0, 7);
+        currentFilters.fechaInicio = lastMonth + "-01";
+        currentFilters.fechaFin = lastMonth + "-31";
+    }
+
+    Chart.register(ChartDataLabels);
+
+    // Theme logic
+    const themeBtn = document.getElementById('themeToggleBtn');
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+    
+    const applyTheme = (theme) => {
+        document.body.setAttribute('data-theme', theme);
+        themeBtn.innerHTML = theme === 'dark' ? '<i data-lucide="sun"></i>' : '<i data-lucide="moon"></i>';
+        lucide.createIcons();
+        localStorage.setItem('theme', theme);
+        if (typeof updateChartTheme === 'function') updateChartTheme();
+    };
+
+    themeBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(currentTheme);
+    });
+
+    // Initial render
+    initCharts();
+    updateDashboard();
+    applyTheme(currentTheme);
+
+    // Date Range logic
+    const dateStart = document.getElementById('dateStart');
+    const dateEnd = document.getElementById('dateEnd');
+    
+    if (dateStart && dateEnd) {
+        if (currentFilters.fechaInicio) dateStart.value = currentFilters.fechaInicio;
+        if (currentFilters.fechaFin) dateEnd.value = currentFilters.fechaFin;
+
+        const updateDateRange = () => {
+            currentFilters.fechaInicio = dateStart.value || null;
+            currentFilters.fechaFin = dateEnd.value || null;
+            if (currentFilters.fechaInicio) safeStorage.setItem('fechaInicio', currentFilters.fechaInicio);
+            else safeStorage.removeItem('fechaInicio');
+            if (currentFilters.fechaFin) safeStorage.setItem('fechaFin', currentFilters.fechaFin);
+            else safeStorage.removeItem('fechaFin');
+            updateDashboard();
+        };
+        dateStart.addEventListener('change', updateDateRange);
+        dateEnd.addEventListener('change', updateDateRange);
+    }
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        currentFilters = { responsable: null, motivo: null, producto: null, canal: null, cliente: null, resp_pago: null, cdr: null, oficina: null, fechaInicio: null, fechaFin: null };
+        safeStorage.removeItem('fechaInicio');
+        safeStorage.removeItem('fechaFin');
+        if (dateStart) dateStart.value = '';
+        if (dateEnd) dateEnd.value = '';
+        updateDashboard();
+    });
+
+    // Sidebar Sliding Indicator with Intersection Observer
+    }
+
+const formatCurrency = (value) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
+const formatNumber = (value) => new Intl.NumberFormat('es-CO').format(value);
+const formatMillions = (value) => {
+    if (value >= 1e9) return (value / 1e9).toFixed(1) + ' mil mill.';
+    if (value >= 1e6) return (value / 1e6).toFixed(1) + ' mill.';
+    if (value >= 1e3) return (value / 1e3).toFixed(1) + ' mil';
+    return formatNumber(value);
+};
+
+function toggleFilter(type, value) {
+    if (type === 'fecha') {
+        let start = value;
+        let end = value;
+        if (value.length === 7) {
+            start = value + "-01";
+            end = value + "-31";
+        }
+        
+        if (currentFilters.fechaInicio === start && currentFilters.fechaFin === end) {
+            currentFilters.fechaInicio = null;
+            currentFilters.fechaFin = null;
+            safeStorage.removeItem('fechaInicio');
+            safeStorage.removeItem('fechaFin');
+        } else {
+            currentFilters.fechaInicio = start;
+            currentFilters.fechaFin = end;
+            safeStorage.setItem('fechaInicio', start);
+            safeStorage.setItem('fechaFin', end);
+        }
+        const dateStart = document.getElementById('dateStart');
+        const dateEnd = document.getElementById('dateEnd');
+        if (dateStart) dateStart.value = currentFilters.fechaInicio || '';
+        if (dateEnd) dateEnd.value = currentFilters.fechaFin || '';
+    } else {
+        if (currentFilters[type] === value) {
+            currentFilters[type] = null; // deselect
+        } else {
+            currentFilters[type] = value;
+        }
+    }
+    updateDashboard();
+}
+
+function getFilteredRechazos(ignoreDim = null) {
+    return rawRechazos.getFilteredRechazos(currentFilters, ignoreDim);
+}
+function getFilteredVentas(ignoreDim = null) {
+      return rawVentas.getFilteredVentas(currentFilters, ignoreDim);
+  }
+
+function aggregateData(filteredRechazos, filteredVentas) {
+    let total_rechazo_val = 0;
+    let respMap = {};
+    let motMap = {};
+    let motRespMap = {};
+    let productoMap = {};
+    let productoUnitsMap = {};
+    let canalMap = {};
+    let trendMap = {};
+    let cdrMap = {};
+    let oficinaMap = {};
+    let clienteMap = {};
+    let clienteUnitsMap = {};
+    let respPagoMap = {};
+    let totales = new Set();
+    let parciales = new Set();
+    let trendFacturasRechazadasMap = {};
+
+    filteredRechazos.forEach(r => {
+        total_rechazo_val += r.valor;
+        if (r.factura) {
+            if (r.tipo.includes('TOTAL')) totales.add(r.factura);
+            if (r.tipo.includes('PARCIAL')) parciales.add(r.factura);
+        }
+        respMap[r.responsable] = (respMap[r.responsable] || 0) + r.valor;
+        motMap[r.motivo] = (motMap[r.motivo] || 0) + r.valor;
+        if (!motRespMap[r.motivo]) motRespMap[r.motivo] = r.responsable;
+        if (r.producto) {
+            productoMap[r.producto] = (productoMap[r.producto] || 0) + r.valor;
+            productoUnitsMap[r.producto] = (productoUnitsMap[r.producto] || 0) + (r.units || 0);
+        }
+        if (r.canal) canalMap[r.canal] = (canalMap[r.canal] || 0) + r.valor;
+        if (r.fecha) {
+            const month = r.fecha.substring(0, 7);
+            trendMap[month] = (trendMap[month] || 0) + r.valor;
+        if (!trendFacturasRechazadasMap[month]) trendFacturasRechazadasMap[month] = new Set();
+        if (r.tipo && r.tipo.includes('TOTAL')) {
+            trendFacturasRechazadasMap[month].add(r.factura);
+        }
+        }
+        if (r.cdr) cdrMap[r.cdr] = (cdrMap[r.cdr] || 0) + r.valor;
+        if (r.oficina) oficinaMap[r.oficina] = (oficinaMap[r.oficina] || 0) + r.valor;
+        if (r.cliente) {
+            clienteMap[r.cliente] = (clienteMap[r.cliente] || 0) + r.valor;
+            clienteUnitsMap[r.cliente] = (clienteUnitsMap[r.cliente] || 0) + (r.units || 0);
+        }
+        if (r.resp_pago) respPagoMap[r.resp_pago] = (respPagoMap[r.resp_pago] || 0) + r.valor;
+    });
+
+    let trendVentasMap = {};
+    let trendPedidosMap = {};
+    let cdrVentaMap = {};
+    let oficinaVentaMap = {};
+    let canalVentaMap = {};
+    let clienteVentaMap = {};
+    let respPagoVentaMap = {};
+    let dynamicVentaBruta = 0;
+    let dynamicTotalPedidos = 0;
+    
+    filteredVentas.forEach(v => {
+        dynamicVentaBruta += v.valor;
+        dynamicTotalPedidos += (v.pedidos || 0);
+        trendVentasMap[v.fecha] = (trendVentasMap[v.fecha] || 0) + v.valor;
+        trendPedidosMap[v.fecha] = (trendPedidosMap[v.fecha] || 0) + (v.pedidos || 0);
+        if (v.cdr) cdrVentaMap[v.cdr] = (cdrVentaMap[v.cdr] || 0) + v.valor;
+        if (v.oficina) oficinaVentaMap[v.oficina] = (oficinaVentaMap[v.oficina] || 0) + v.valor;
+        if (v.canal) canalVentaMap[v.canal] = (canalVentaMap[v.canal] || 0) + v.valor;
+        if (v.cliente) clienteVentaMap[v.cliente] = (clienteVentaMap[v.cliente] || 0) + v.valor;
+        if (v.resp_pago) respPagoVentaMap[v.resp_pago] = (respPagoVentaMap[v.resp_pago] || 0) + v.valor;
+    });
+
+    const total_pedidos = dynamicTotalPedidos; 
+    const rechazos_totales = totales.size;
+    const rechazos_parciales = parciales.size;
+    const pedidos_rechazados = totales.size;
+    const pedidos_entregados = Math.max(0, total_pedidos - pedidos_rechazados);
+    const cumplimiento_pedidos = total_pedidos > 0 ? (pedidos_entregados / total_pedidos * 100) : 0;
+    const rechazo_pedidos_pct = total_pedidos > 0 ? (pedidos_rechazados / total_pedidos * 100) : 0;
+
+    const byResponsable = Object.keys(respMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: respMap[k]})).sort((a,b) => b.value - a.value);
+    const byMotivo = Object.keys(motMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: motMap[k], responsable: motRespMap[k]})).sort((a,b) => b.value - a.value).slice(0, 20);
+    const byProducto = Object.keys(productoMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: productoMap[k], units: productoUnitsMap[k]})).sort((a,b) => b.value - a.value).slice(0, 15);
+    const byCanal = Object.keys(canalMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: canalMap[k], venta: canalVentaMap[k] || 0})).sort((a,b) => b.value - a.value).slice(0, 10);
+    const byCliente = Object.keys(clienteMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: clienteMap[k], units: clienteUnitsMap[k], venta: clienteVentaMap[k] || 0})).sort((a,b) => b.value - a.value).slice(0, 10);
+    const byRespPago = Object.keys(respPagoMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: respPagoMap[k], venta: respPagoVentaMap[k] || 0})).sort((a,b) => b.value - a.value).slice(0, 10);
+    
+    // We base the trend on baseTrendData keys so we keep the sorted months
+    let trendFiltered = baseTrendData.filter(d => {
+        
+        
+        return true;
+    }).map(d => {
+        const p = Object.keys(trendPedidosMap).filter(k => k.startsWith(d.fecha)).reduce((sum, k) => sum + trendPedidosMap[k], 0);
+        const rSet = new Set();
+        Object.keys(trendFacturasRechazadasMap).filter(k => k.startsWith(d.fecha)).forEach(k => {
+            trendFacturasRechazadasMap[k].forEach(factura => rSet.add(factura));
+        });
+        const rCount = rSet.size;
+        const c = p > 0 ? ((p - rCount) / p * 100) : 0;
+        return {
+            fecha: d.fecha,
+            venta: Object.keys(trendVentasMap).filter(k => k.startsWith(d.fecha)).reduce((sum, k) => sum + trendVentasMap[k], 0),
+            rechazo: Object.keys(trendMap).filter(k => k.startsWith(d.fecha)).reduce((sum, k) => sum + trendMap[k], 0),
+            cumplimiento: c
+        };
+    });
+
+    // Recalculate dynamicVentaBruta from trendFiltered to match date filters exactly
+    
+    const ratio_rechazo_val = dynamicVentaBruta > 0 ? (total_rechazo_val / dynamicVentaBruta * 100) : 0;
+
+    let cdrFiltered = Object.keys(cdrMap)
+        .filter(k => !k.toUpperCase().includes('RECETTA') && k.toLowerCase() !== 'nan')
+        .map(k => ({
+            name: k,
+            venta: cdrVentaMap[k] || 0,
+            rechazo: cdrMap[k]
+        }))
+        .sort((a,b) => b.rechazo - a.rechazo)
+        .slice(0, 10);
+
+    let oficinaFiltered = Object.keys(oficinaMap).filter(k => k.toLowerCase() !== "nan").map(k => ({
+        name: k,
+        venta: oficinaVentaMap[k] || 0,
+        rechazo: oficinaMap[k]
+    })).sort((a,b) => b.rechazo - a.rechazo).slice(0, 10);
+
+    return {
+        total_rechazo_val, ratio_rechazo_val, pedidos_entregados, dynamicVentaBruta, dynamicTotalPedidos,
+        rechazos_totales, rechazos_parciales, cumplimiento_pedidos, rechazo_pedidos_pct,
+        byResponsable, byMotivo, byProducto, byCanal, byCliente, byRespPago, trendFiltered,
+        cdrFiltered, oficinaFiltered
+    };
+}
+
+const abbreviateLabel = (label) => { if (!label) return ''; let s = label.toString().toUpperCase(); s = s.replace(/\s+S\.?A\.?S\.?$/g, '').replace(/\s+L\.?T\.?D\.?A\.?$/g, '').replace(/\s+S\.?A\.?$/g, ''); s = s.replace('DISTRIBUCIONES', 'DIST.'); s = s.replace('DISTRIBUIDORA', 'DIST.'); s = s.replace('COMERCIALIZADORA', 'COMERC.'); s = s.replace('SUPERTIENDAS Y DROGUERIAS', 'SUP. Y DROG.'); s = s.replace('COLOMBIANA DE COMERCIO', 'COL. COMERCIO'); s = s.replace('JERONIMO MARTINS COLOMBIA', 'JERONIMO M.'); s = s.replace('JERONIMO MARTINS', 'JERONIMO M.'); s = s.replace('ALMACENES', 'ALM.'); return s.length > 18 ? s.substring(0, 18) + '...' : s; };
+
+function initCharts() { try {
+    const chartOptions = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+        },
+        datasets: {
+            bar: { maxBarThickness: 20 }
+        }
+    };
+
+
+    // Trend Chart
+    trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions,
+            plugins: {
+                ...chartOptions.plugins,
+                datalabels: { ...chartOptions.plugins?.datalabels, display: true, clip: false }
+            },
+            layout: { padding: { top: 30 } },
+            scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                y: {
+                    type: 'linear', display: true, position: 'left',
+                    title: { display: true, text: 'Millones', color: '#64748b' },
+                    ticks: { color: '#64748b', callback: (value) => '$' + (value/1e6).toLocaleString('en-US', {maximumFractionDigits: 0}) },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                y1: {
+                    type: 'linear', display: true, position: 'right',
+                    ticks: { color: '#1e3a8a', callback: (value) => value.toFixed(2) + '%' },
+                    grid: { drawOnChartArea: false }
+                }
+            },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('fecha', (trendChart.data.originalLabels || trendChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default'
+        }
+    });
+
+    // CDR Chart
+    cdrChart = new Chart(document.getElementById('cdrChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('cdr', (cdrChart.data.originalLabels || cdrChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Oficina Chart
+    oficinaChart = new Chart(document.getElementById('oficinaChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('oficina', (oficinaChart.data.originalLabels || oficinaChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Motivo Chart
+    motivoChart = new Chart(document.getElementById('motivoChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('motivo', (motivoChart.data.originalLabels || motivoChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 12 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#94a3b8' }, grid: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Producto Chart
+    productoChart = new Chart(document.getElementById('productoChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('producto', (productoChart.data.originalLabels || productoChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Canal Chart
+    canalChart = new Chart(document.getElementById('canalChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('canal', (canalChart.data.originalLabels || canalChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Cliente Chart
+    clienteChart = new Chart(document.getElementById('clienteChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('cliente', (clienteChart.data.originalLabels || clienteChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Responsable Pago Chart
+    responsablePagoChart = new Chart(document.getElementById('responsablePagoChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('resp_pago', (responsablePagoChart.data.originalLabels || responsablePagoChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Añadir soporte nativo para clics en las etiquetas del eje Y (izquierdo)
+    function addNativeLabelClick(chartId, chartInstance, filterKey) {
+        const canvas = document.getElementById(chartId);
+        
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            if (chartInstance.chartArea && x <= chartInstance.chartArea.left) {
+                const yAxis = chartInstance.scales.y;
+                if (y >= yAxis.top && y <= yAxis.bottom) {
+                    let idx = -1;
+                    if (typeof yAxis.getValueForPixel === 'function') {
+                        idx = yAxis.getValueForPixel(y);
+                    } else {
+                        const rowHeight = (yAxis.bottom - yAxis.top) / Math.max(1, chartInstance.data.labels.length);
+                        idx = Math.floor((y - yAxis.top) / rowHeight);
+                    }
+                    if (idx >= 0 && idx < chartInstance.data.labels.length) {
+                        toggleFilter(filterKey, (chartInstance.data.originalLabels || chartInstance.data.labels)[idx]);
+                    }
+                }
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (chartInstance.chartArea && x <= chartInstance.chartArea.left) {
+                const yAxis = chartInstance.scales.y;
+                if (y >= yAxis.top && y <= yAxis.bottom) {
+                    canvas.style.cursor = 'pointer';
+                    return;
+                }
+            }
+            // Let ChartJS hover handle the rest, but we reset if needed
+            // Actually ChartJS will override this immediately for the chart area.
+        });
+    }
+
+    addNativeLabelClick('motivoChart', motivoChart, 'motivo');
+    addNativeLabelClick('productoChart', productoChart, 'producto');
+    addNativeLabelClick('canalChart', canalChart, 'canal');
+    addNativeLabelClick('clienteChart', clienteChart, 'cliente');
+    addNativeLabelClick('responsablePagoChart', responsablePagoChart, 'resp_pago');
+    addNativeLabelClick('cdrChart', cdrChart, 'cdr');
+    addNativeLabelClick('oficinaChart', oficinaChart, 'oficina');
+} catch(err) { document.body.innerHTML = '<div style="color:white;background:red;font-size:24px;padding:20px;z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%">' + err.stack + '</div>'; console.error(err); }
+}
+
+function updateDashboard() { try {
+    const hasFilters = Object.values(currentFilters).some(v => v !== null);
+    const clearBtn = document.getElementById('clearFiltersBtn');
+    if (hasFilters) {
+        clearBtn.style.opacity = '1';
+        clearBtn.style.cursor = 'pointer';
+    } else {
+        clearBtn.style.opacity = '0.5';
+        clearBtn.style.cursor = 'not-allowed';
+    }
+    const aggBase = aggregateData(getFilteredRechazos(), getFilteredVentas());
+
+    const aggResponsable = currentFilters.responsable ? aggregateData(getFilteredRechazos('responsable'), getFilteredVentas('responsable')) : aggBase;
+    const aggMotivo = currentFilters.motivo ? aggregateData(getFilteredRechazos('motivo'), getFilteredVentas('motivo')) : aggBase;
+    const aggProducto = currentFilters.producto ? aggregateData(getFilteredRechazos('producto'), getFilteredVentas('producto')) : aggBase;
+    const aggCanal = currentFilters.canal ? aggregateData(getFilteredRechazos('canal'), getFilteredVentas('canal')) : aggBase;
+    const aggCliente = currentFilters.cliente ? aggregateData(getFilteredRechazos('cliente'), getFilteredVentas('cliente')) : aggBase;
+    const aggRespPago = currentFilters.resp_pago ? aggregateData(getFilteredRechazos('resp_pago'), getFilteredVentas('resp_pago')) : aggBase;
+    const aggCdr = currentFilters.cdr ? aggregateData(getFilteredRechazos('cdr'), getFilteredVentas('cdr')) : aggBase;
+    const aggOficina = currentFilters.oficina ? aggregateData(getFilteredRechazos('oficina'), getFilteredVentas('oficina')) : aggBase;
+
+    // Animation helper for numbers
+    const animateKpi = (id, newValue, formatFn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const startValue = parseFloat(el.getAttribute('data-raw')) || 0;
+        el.setAttribute('data-raw', newValue);
+        
+        let startTimestamp = null;
+        const duration = 800; // match chart animation
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const current = startValue + progress * (newValue - startValue);
+            el.innerHTML = formatFn(current);
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    };
+
+    // Update KPIs using aggBase
+    animateKpi('kpi-venta-bruta', aggBase.dynamicVentaBruta, formatCurrency);
+    animateKpi('kpi-total-pedidos', aggBase.dynamicTotalPedidos || 0, formatNumber);
+    animateKpi('kpi-ratio', aggBase.ratio_rechazo_val, v => v.toFixed(2) + ' %');
+    animateKpi('kpi-rechazo-val', aggBase.total_rechazo_val, formatCurrency);
+    animateKpi('kpi-entregados', aggBase.pedidos_entregados, formatNumber);
+    animateKpi('kpi-rechazos-total', aggBase.rechazos_totales, formatNumber);
+    animateKpi('kpi-rechazos-parciales', aggBase.rechazos_parciales, formatNumber);
+
+    // Percentage of Participation
+    const baseTotal = (aggBase.dynamicTotalPedidos && aggBase.dynamicTotalPedidos > 0) ? aggBase.dynamicTotalPedidos : 1;
+    const entregadosPct = (aggBase.pedidos_entregados / baseTotal) * 100;
+    const rechazosTotalesPct = (aggBase.rechazos_totales / baseTotal) * 100;
+    const rechazosParcialesPct = (aggBase.rechazos_parciales / baseTotal) * 100;
+
+    animateKpi('kpi-entregados-pct', entregadosPct, v => v.toFixed(2) + ' %');
+    animateKpi('kpi-rechazos-total-pct', rechazosTotalesPct, v => v.toFixed(2) + ' %');
+    animateKpi('kpi-rechazos-parciales-pct', rechazosParcialesPct, v => v.toFixed(2) + ' %');
+
+    animateKpi('kpi-cumplimiento-pct', aggBase.cumplimiento_pedidos, v => v.toFixed(1) + ' %');
+    animateKpi('kpi-rechazo-pct', aggBase.rechazo_pedidos_pct, v => v.toFixed(1) + ' %');
+
+    let aggTrend = aggregateData(getFilteredRechazos('fecha'), getFilteredVentas('fecha'));
+    let finalTrendData = aggTrend.trendFiltered;
+
+    const meses = {
+        '01': 'Enero', '02': 'Febrero', '03': 'Marzo', '04': 'Abril',
+        '05': 'Mayo', '06': 'Junio', '07': 'Julio', '08': 'Agosto',
+        '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
+    };
+    const formatMes = (fechaStr) => {
+        const parts = fechaStr.split('-');
+        if(parts.length === 2 && meses[parts[1]]) return meses[parts[1]];
+        return fechaStr;
+    };
+
+    // Update Trend
+    trendChart.data.labels = finalTrendData.map(d => formatMes(d.fecha));
+    trendChart.data.datasets = [
+        {
+            type: 'bar',
+            label: 'Venta Bruta', data: finalTrendData.map(d => d.venta),
+            maxBarThickness: 60,
+            backgroundColor: '#e5e7eb',
+            borderColor: '#d1d5db', borderWidth: 1,
+            borderRadius: 0,
+            datalabels: {
+                display: (context) => context.chart.data.labels.length <= 15,
+                color: '#4b5563', anchor: 'start', align: 'top',
+                font: { size: 10 },
+                formatter: (value) => '$' + (value/1e6).toLocaleString('en-US', {maximumFractionDigits: 0})
+            }
+        },
+        {
+            type: 'line',
+            label: '% Rechazo', data: finalTrendData.map(d => d.venta > 0 ? (d.rechazo / d.venta * 100) : 0),
+            yAxisID: 'y1',
+            borderColor: '#1e3a8a', backgroundColor: 'rgba(30, 58, 138, 0.1)', borderWidth: 2, tension: 0, fill: false,
+            pointRadius: 0,
+            pointBackgroundColor: '#1e3a8a',
+            datalabels: {
+                display: (context) => context.chart.data.labels.length <= 15,
+                color: '#1e3a8a', anchor: 'center', align: 'top', offset: 6,
+                font: { size: 11, weight: 'bold' },
+                formatter: (value) => value.toFixed(2) + '%'
+            }
+        }
+    ];
+    trendChart.update();
+
+    // Table
+    const tbody = document.querySelector('#trendTable tbody');
+    if (tbody) {
+        tbody.innerHTML = '';
+        finalTrendData.forEach(d => {
+            const ratio = d.venta > 0 ? (d.rechazo / d.venta * 100).toFixed(2) + '%' : '0.00%';
+            const prevMonthVal = d.venta;
+            
+              let effChangeHtml = `<span style="color:#10b981; font-weight:700;">${(d.cumplimiento || 0).toFixed(2)}%</span>`;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${formatMes(d.fecha)}</td>
+                <td style="text-align:right">$ ${Math.round(d.venta).toLocaleString('es-CO')}</td>
+                <td style="text-align:right; color:#f87171">$ ${Math.round(d.rechazo).toLocaleString('es-CO')}</td>
+                <td style="text-align:right">${ratio}</td>
+                <td style="text-align:right">${effChangeHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    lucide.createIcons();
+
+    // Update Motivo (Causales)
+    motivoChart.data.originalLabels = aggMotivo.byMotivo.map(d => d.name); motivoChart.data.labels = aggMotivo.byMotivo.map(d => d.name).map(abbreviateLabel);
+    motivoChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggMotivo.byMotivo.map(d => d.value),
+        backgroundColor: aggMotivo.byMotivo.map(d => {
+            if(currentFilters.motivo && d.name !== currentFilters.motivo) return 'rgba(148,163,184,0.3)';
+            if (d.responsable === 'COMERCIAL' || d.responsable === 'VENTAS') return '#ef4444';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    motivoChart.options.plugins.datalabels.formatter = (value, context) => {
+        const pct = aggMotivo.total_rechazo_val > 0 ? ((value / aggMotivo.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        return formatMillions(value) + ' | ' + pct;
+    };
+    motivoChart.update();
+
+    // Update Responsable Stacked Bar
+    const comercialData = aggResponsable.byResponsable.find(d => d.name === 'COMERCIAL' || d.name === 'VENTAS') || {value: 0};
+    const logisticaData = aggResponsable.byResponsable.find(d => d.name === 'LOGISTICA') || {value: 0};
+    const totalResp = comercialData.value + logisticaData.value;
+    
+    const comercialPct = totalResp > 0 ? (comercialData.value / totalResp * 100) : 0;
+    const logisticaPct = totalResp > 0 ? (logisticaData.value / totalResp * 100) : 0;
+    
+    document.getElementById('resp-comercial-pct').innerText = comercialPct.toFixed(1) + '%';
+    document.getElementById('resp-logistica-pct').innerText = logisticaPct.toFixed(1) + '%';
+    document.getElementById('bar-comercial').style.width = comercialPct + '%';
+    document.getElementById('bar-logistica').style.width = logisticaPct + '%';
+    
+    if (currentFilters.responsable) {
+        if (currentFilters.responsable === 'LOGISTICA') {
+            document.getElementById('bar-comercial').style.opacity = '0.2';
+            document.getElementById('bar-logistica').style.opacity = '1';
+        } else {
+            document.getElementById('bar-comercial').style.opacity = '1';
+            document.getElementById('bar-logistica').style.opacity = '0.2';
+        }
+    } else {
+        document.getElementById('bar-comercial').style.opacity = '1';
+        document.getElementById('bar-logistica').style.opacity = '1';
+    }
+
+    // Update Producto
+    productoChart.data.originalLabels = aggProducto.byProducto.map(d => d.name); productoChart.data.labels = aggProducto.byProducto.map(d => d.name).map(abbreviateLabel);
+    productoChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggProducto.byProducto.map(d => d.value),
+        backgroundColor: aggProducto.byProducto.map(d => {
+            if(currentFilters.producto && d.name !== currentFilters.producto) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6'; // blue
+        }),
+        borderRadius: 4
+    }];
+    productoChart.options.plugins.datalabels.formatter = (value, context) => {
+        const pct = aggProducto.total_rechazo_val > 0 ? ((value / aggProducto.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const units = aggProducto.byProducto[context.dataIndex].units || 0;
+        return `${formatNumber(Math.round(units))} und | ` + formatMillions(value) + ' | ' + pct;
+    };
+    productoChart.update();
+
+    // Update Canal
+    canalChart.data.originalLabels = aggCanal.byCanal.map(d => d.name); canalChart.data.labels = aggCanal.byCanal.map(d => d.name).map(abbreviateLabel);
+    canalChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggCanal.byCanal.map(d => d.value),
+        backgroundColor: aggCanal.byCanal.map(d => {
+            if(currentFilters.canal && d.name !== currentFilters.canal) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    canalChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggCanal.byCanal[context.dataIndex];
+        const pct = aggCanal.total_rechazo_val > 0 ? ((value / aggCanal.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    canalChart.update();
+
+    // Update Cliente
+    clienteChart.data.originalLabels = aggCliente.byCliente.map(d => d.name); clienteChart.data.labels = aggCliente.byCliente.map(d => d.name).map(abbreviateLabel);
+    clienteChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggCliente.byCliente.map(d => d.value),
+        backgroundColor: aggCliente.byCliente.map(d => {
+            if(currentFilters.cliente && d.name !== currentFilters.cliente) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    clienteChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggCliente.byCliente[context.dataIndex];
+        const pct = aggCliente.total_rechazo_val > 0 ? ((value / aggCliente.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    clienteChart.update();
+
+    // Update Resp Pago
+    responsablePagoChart.data.originalLabels = aggRespPago.byRespPago.map(d => d.name); responsablePagoChart.data.labels = aggRespPago.byRespPago.map(d => d.name).map(abbreviateLabel);
+    responsablePagoChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggRespPago.byRespPago.map(d => d.value),
+        backgroundColor: aggRespPago.byRespPago.map(d => {
+            if(currentFilters.resp_pago && d.name !== currentFilters.resp_pago) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    responsablePagoChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggRespPago.byRespPago[context.dataIndex];
+        const pct = aggRespPago.total_rechazo_val > 0 ? ((value / aggRespPago.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    responsablePagoChart.update();
+
+    // Update CDR
+    cdrChart.data.originalLabels = aggCdr.cdrFiltered.map(d => d.name); cdrChart.data.labels = aggCdr.cdrFiltered.map(d => d.name);
+    cdrChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggCdr.cdrFiltered.map(d => d.rechazo),
+        backgroundColor: aggCdr.cdrFiltered.map(d => {
+            if(currentFilters.cdr && d.name !== currentFilters.cdr) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    cdrChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggCdr.cdrFiltered[context.dataIndex];
+        const pct = aggCdr.total_rechazo_val > 0 ? ((value / aggCdr.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    cdrChart.update();
+
+    // Update Oficina
+    oficinaChart.data.originalLabels = aggOficina.oficinaFiltered.map(d => d.name); oficinaChart.data.labels = aggOficina.oficinaFiltered.map(d => d.name);
+    oficinaChart.data.datasets = [{
+        label: 'Rechazo ($)', data: aggOficina.oficinaFiltered.map(d => d.rechazo),
+        backgroundColor: aggOficina.oficinaFiltered.map(d => {
+            if(currentFilters.oficina && d.name !== currentFilters.oficina) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    oficinaChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggOficina.oficinaFiltered[context.dataIndex];
+        const pct = aggOficina.total_rechazo_val > 0 ? ((value / aggOficina.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = d.venta > 0 ? ((value / d.venta) * 100).toFixed(1) + '%' : 'N/A';
+        return pct + ' ' + ratio;
+    };
+    oficinaChart.update();;
+} catch(err) { document.body.innerHTML = '<div style="color:white;background:red;font-size:24px;padding:20px;z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%">' + err.stack + '</div>'; console.error(err); }
+}
+
+function updateChartTheme() {
+    const isLight = document.body.getAttribute('data-theme') === 'light';
+    const textColor = isLight ? '#475569' : '#94a3b8';
+    const dataLabelColor = isLight ? '#0f172a' : '#ffffff';
+    const gridColor = isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+
+    const charts = [trendChart, motivoChart, productoChart, canalChart, clienteChart, responsablePagoChart, cdrChart, oficinaChart];
+    charts.forEach(chart => {
+        if (!chart) return;
+        if (chart.options.plugins?.legend?.labels) {
+            chart.options.plugins.legend.labels.color = textColor;
+        }
+        if (chart !== trendChart && chart.options.plugins?.datalabels) {
+            chart.options.plugins.datalabels.color = dataLabelColor;
+        }
+        if (chart.options.scales?.x) {
+            if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = textColor;
+            if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
+        }
+        if (chart !== trendChart && chart.options.scales?.y) {
+            if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = textColor;
+            if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;
+        }
+        chart.update();
+    });
+}
+
+})();
+</script>
+    <script>
+(function() {
+
+    function decompressTable(compressed, fallbackKeys) {
+        if (!compressed || !compressed.data) return [];
+        const keys = compressed.keys || fallbackKeys;
+        const dicts = compressed.dicts;
+        const cols = compressed.data;
+        if (!cols || cols.length === 0) return [];
+        const numRows = cols[0].length;
+        
+        const rows = new Array(numRows);
+        for (let i = 0; i < numRows; i++) {
+            const obj = {};
+            for (let c = 0; c < cols.length; c++) {
+                const val = cols[c][i];
+                obj[keys[c]] = (typeof val === 'number' && dicts[c] && dicts[c].length > 0) ? dicts[c][val] : val;
+            }
+            rows[i] = obj;
+        }
+        return rows;
+    }
+    
+// Initialize Lucide icons
+lucide.createIcons();
+
+const safeStorage = {
+    getItem: (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } },
+    setItem: (key, val) => { try { localStorage.setItem(key, val); } catch (e) {} },
+    removeItem: (key) => { try { localStorage.removeItem(key); } catch (e) {} }
+};
+
+let currentFilters = {
+    responsable: null,
+    motivo: null,
+    producto: null,
+    canal: null,
+    cliente: null,
+    resp_pago: null,
+    cdr: null,
+    oficina: null,
+    fechaInicio: safeStorage.getItem('fechaInicio') || null,
+    fechaFin: safeStorage.getItem('fechaFin') || null
+};
+
+let rawRechazos = new CompressedTable(dashboardData.devoluciones_compressed, ['fecha','producto','motivo','responsable','canal','cliente','resp_pago','cdr','oficina','valor','factura','tipo']);
+let rawVentas = new CompressedTable(dashboardData.ventas_compressed, ['fecha','canal','cliente','resp_pago','cdr','oficina','valor','pedidos']);
+let initialKpis = {};
+let baseTrendData = [];
+let baseCdrData = [];
+let baseOficinaData = [];
+
+// Chart Instances
+let gaugeCumplimientoChart, gaugeRechazoChart, trendChart, motivoChart, responsableChart, productoChart, canalChart, clienteChart, responsablePagoChart, cdrChart, oficinaChart;
+
+window.initDevoluciones = function() { window.onerror = function(msg, url, lineNo, columnNo, error) { document.body.innerHTML = '<div style="color:white;background:red;padding:20px;z-index:9999;position:fixed;top:0;left:0;width:100%;">' + msg + ' ' + lineNo + '</div>'; return false; };
+    // Check if dashboardData exists (loaded via data.js)
+    if (typeof dashboardData === 'undefined') {
+        document.body.innerHTML = '<div style="color:white;background:red;font-size:24px;padding:20px;z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%">Error: dashboardData is undefined. data.js failed to load.</div>'; console.error("No se pudo cargar dashboardData. Verifica data.js");
+        return;
+    }
+
+    rawRechazos = new CompressedTable(dashboardData.devoluciones_compressed, ['fecha','producto','motivo','responsable','canal','cliente','resp_pago','cdr','oficina','valor','factura','tipo']);
+    rawVentas = new CompressedTable(dashboardData.ventas_compressed, ['fecha','canal','cliente','resp_pago','cdr','oficina','valor','pedidos']);
+    initialKpis = dashboardData.devoluciones_kpis || {};
+    baseTrendData = [...(dashboardData.devoluciones_trend || [])].sort((a,b) => a.fecha.localeCompare(b.fecha));
+    baseCdrData = dashboardData.devoluciones_cdr || [];
+    baseOficinaData = dashboardData.devoluciones_oficina || [];
+
+    if (baseTrendData.length > 0 && !currentFilters.fechaInicio && !currentFilters.fechaFin) {
+        const lastDate = baseTrendData[baseTrendData.length - 1].fecha;
+        const lastMonth = lastDate.substring(0, 7);
+        currentFilters.fechaInicio = lastMonth + "-01";
+        currentFilters.fechaFin = lastMonth + "-31";
+    }
+
+    Chart.register(ChartDataLabels);
+
+    // Theme logic
+    const themeBtn = document.getElementById('themeToggleBtn_dev');
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+    
+    const applyTheme = (theme) => {
+        document.body.setAttribute('data-theme', theme);
+        themeBtn.innerHTML = theme === 'dark' ? '<i data-lucide="sun"></i>' : '<i data-lucide="moon"></i>';
+        lucide.createIcons();
+        localStorage.setItem('theme', theme);
+        if (typeof updateChartTheme === 'function') updateChartTheme();
+    };
+
+    themeBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(currentTheme);
+    });
+
+    // Initial render
+    initCharts();
+    updateDashboard();
+    applyTheme(currentTheme);
+
+    // Date Range logic
+    const dateStart = document.getElementById('dateStart_dev');
+    const dateEnd = document.getElementById('dateEnd_dev');
+    
+    if (dateStart && dateEnd) {
+        if (currentFilters.fechaInicio) dateStart.value = currentFilters.fechaInicio;
+        if (currentFilters.fechaFin) dateEnd.value = currentFilters.fechaFin;
+
+        const updateDateRange = () => {
+            currentFilters.fechaInicio = dateStart.value || null;
+            currentFilters.fechaFin = dateEnd.value || null;
+            if (currentFilters.fechaInicio) safeStorage.setItem('fechaInicio', currentFilters.fechaInicio);
+            else safeStorage.removeItem('fechaInicio');
+            if (currentFilters.fechaFin) safeStorage.setItem('fechaFin', currentFilters.fechaFin);
+            else safeStorage.removeItem('fechaFin');
+            updateDashboard();
+        };
+        dateStart.addEventListener('change', updateDateRange);
+        dateEnd.addEventListener('change', updateDateRange);
+    }
+
+    document.getElementById('clearFiltersBtn_dev').addEventListener('click', () => {
+        currentFilters = { responsable: null, motivo: null, producto: null, canal: null, cliente: null, resp_pago: null, cdr: null, oficina: null, fechaInicio: null, fechaFin: null };
+        safeStorage.removeItem('fechaInicio');
+        safeStorage.removeItem('fechaFin');
+        if (dateStart) dateStart.value = '';
+        if (dateEnd) dateEnd.value = '';
+        updateDashboard();
+    });
+
+    // Sidebar Sliding Indicator with Intersection Observer
+    }
+
+const formatCurrency = (value) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
+const formatNumber = (value) => new Intl.NumberFormat('es-CO').format(value);
+const formatMillions = (value) => {
+    if (value >= 1e9) return (value / 1e9).toFixed(1) + ' mil mill.';
+    if (value >= 1e6) return (value / 1e6).toFixed(1) + ' mill.';
+    if (value >= 1e3) return (value / 1e3).toFixed(1) + ' mil';
+    return formatNumber(value);
+};
+
+function toggleFilter(type, value) {
+    if (type === 'fecha') {
+        let start = value;
+        let end = value;
+        if (value.length === 7) {
+            start = value + "-01";
+            end = value + "-31";
+        }
+        
+        if (currentFilters.fechaInicio === start && currentFilters.fechaFin === end) {
+            currentFilters.fechaInicio = null;
+            currentFilters.fechaFin = null;
+            safeStorage.removeItem('fechaInicio');
+            safeStorage.removeItem('fechaFin');
+        } else {
+            currentFilters.fechaInicio = start;
+            currentFilters.fechaFin = end;
+            safeStorage.setItem('fechaInicio', start);
+            safeStorage.setItem('fechaFin', end);
+        }
+        const dateStart = document.getElementById('dateStart_dev');
+        const dateEnd = document.getElementById('dateEnd_dev');
+        if (dateStart) dateStart.value = currentFilters.fechaInicio || '';
+        if (dateEnd) dateEnd.value = currentFilters.fechaFin || '';
+    } else {
+        if (currentFilters[type] === value) {
+            currentFilters[type] = null; // deselect
+        } else {
+            currentFilters[type] = value;
+        }
+    }
+    updateDashboard();
+}
+
+function getFilteredRechazos(ignoreDim = null) {
+    return rawRechazos.getFilteredRechazos(currentFilters, ignoreDim);
+}
+function getFilteredVentas(ignoreDim = null) {
+      return rawVentas.getFilteredVentas(currentFilters, ignoreDim);
+  }
+
+function aggregateData(filteredRechazos, filteredVentas) {
+    let total_rechazo_val = 0;
+    let respMap = {};
+    let motMap = {};
+    let motRespMap = {};
+    let productoMap = {};
+    let productoUnitsMap = {};
+    let canalMap = {};
+    let trendMap = {};
+    let cdrMap = {};
+    let oficinaMap = {};
+    let clienteMap = {};
+    let clienteUnitsMap = {};
+    let respPagoMap = {};
+    let totales = new Set();
+    let parciales = new Set();
+    let trendFacturasRechazadasMap = {};
+
+    filteredRechazos.forEach(r => {
+        total_rechazo_val += r.valor;
+        if (r.factura) {
+            if (r.tipo.includes('TOTAL')) totales.add(r.factura);
+            if (r.tipo.includes('PARCIAL')) parciales.add(r.factura);
+        }
+        respMap[r.responsable] = (respMap[r.responsable] || 0) + r.valor;
+        motMap[r.motivo] = (motMap[r.motivo] || 0) + r.valor;
+        if (!motRespMap[r.motivo]) motRespMap[r.motivo] = r.responsable;
+        if (r.producto) {
+            productoMap[r.producto] = (productoMap[r.producto] || 0) + r.valor;
+            productoUnitsMap[r.producto] = (productoUnitsMap[r.producto] || 0) + (r.units || 0);
+        }
+        if (r.canal) canalMap[r.canal] = (canalMap[r.canal] || 0) + r.valor;
+        if (r.fecha) {
+            const month = r.fecha.substring(0, 7);
+            trendMap[month] = (trendMap[month] || 0) + r.valor;
+        if (!trendFacturasRechazadasMap[month]) trendFacturasRechazadasMap[month] = new Set();
+        if (r.tipo && r.tipo.includes('TOTAL')) {
+            trendFacturasRechazadasMap[month].add(r.factura);
+        }
+        }
+        if (r.cdr) cdrMap[r.cdr] = (cdrMap[r.cdr] || 0) + r.valor;
+        if (r.oficina) oficinaMap[r.oficina] = (oficinaMap[r.oficina] || 0) + r.valor;
+        if (r.cliente) {
+            clienteMap[r.cliente] = (clienteMap[r.cliente] || 0) + r.valor;
+            clienteUnitsMap[r.cliente] = (clienteUnitsMap[r.cliente] || 0) + (r.units || 0);
+        }
+        if (r.resp_pago) respPagoMap[r.resp_pago] = (respPagoMap[r.resp_pago] || 0) + r.valor;
+    });
+
+    let trendVentasMap = {};
+    let trendPedidosMap = {};
+    let cdrVentaMap = {};
+    let oficinaVentaMap = {};
+    let canalVentaMap = {};
+    let clienteVentaMap = {};
+    let respPagoVentaMap = {};
+    let dynamicVentaBruta = 0;
+    let dynamicTotalPedidos = 0;
+    
+    filteredVentas.forEach(v => {
+        dynamicVentaBruta += v.valor;
+        dynamicTotalPedidos += (v.pedidos || 0);
+        trendVentasMap[v.fecha] = (trendVentasMap[v.fecha] || 0) + v.valor;
+        trendPedidosMap[v.fecha] = (trendPedidosMap[v.fecha] || 0) + (v.pedidos || 0);
+        if (v.cdr) cdrVentaMap[v.cdr] = (cdrVentaMap[v.cdr] || 0) + v.valor;
+        if (v.oficina) oficinaVentaMap[v.oficina] = (oficinaVentaMap[v.oficina] || 0) + v.valor;
+        if (v.canal) canalVentaMap[v.canal] = (canalVentaMap[v.canal] || 0) + v.valor;
+        if (v.cliente) clienteVentaMap[v.cliente] = (clienteVentaMap[v.cliente] || 0) + v.valor;
+        if (v.resp_pago) respPagoVentaMap[v.resp_pago] = (respPagoVentaMap[v.resp_pago] || 0) + v.valor;
+    });
+
+    const total_pedidos = dynamicTotalPedidos; 
+    const rechazos_totales = totales.size;
+    const rechazos_parciales = parciales.size;
+    const pedidos_rechazados = totales.size;
+    const pedidos_entregados = Math.max(0, total_pedidos - pedidos_rechazados);
+    const cumplimiento_pedidos = total_pedidos > 0 ? (pedidos_entregados / total_pedidos * 100) : 0;
+    const rechazo_pedidos_pct = total_pedidos > 0 ? (pedidos_rechazados / total_pedidos * 100) : 0;
+
+    const byResponsable = Object.keys(respMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: respMap[k]})).sort((a,b) => b.value - a.value);
+    const byMotivo = Object.keys(motMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: motMap[k], responsable: motRespMap[k]})).sort((a,b) => b.value - a.value).slice(0, 20);
+    const byProducto = Object.keys(productoMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: productoMap[k], units: productoUnitsMap[k]})).sort((a,b) => b.value - a.value).slice(0, 15);
+    const byCanal = Object.keys(canalMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: canalMap[k], venta: canalVentaMap[k] || 0})).sort((a,b) => b.value - a.value).slice(0, 10);
+    const byCliente = Object.keys(clienteMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: clienteMap[k], units: clienteUnitsMap[k], venta: clienteVentaMap[k] || 0})).sort((a,b) => b.value - a.value).slice(0, 10);
+    const byRespPago = Object.keys(respPagoMap).filter(k => k.toLowerCase() !== "nan").map(k => ({name: k, value: respPagoMap[k], venta: respPagoVentaMap[k] || 0})).sort((a,b) => b.value - a.value).slice(0, 10);
+    
+    // We base the trend on baseTrendData keys so we keep the sorted months
+    let trendFiltered = baseTrendData.filter(d => {
+        
+        
+        return true;
+    }).map(d => {
+        const p = Object.keys(trendPedidosMap).filter(k => k.startsWith(d.fecha)).reduce((sum, k) => sum + trendPedidosMap[k], 0);
+        const rSet = new Set();
+        Object.keys(trendFacturasRechazadasMap).filter(k => k.startsWith(d.fecha)).forEach(k => {
+            trendFacturasRechazadasMap[k].forEach(factura => rSet.add(factura));
+        });
+        const rCount = rSet.size;
+        const c = p > 0 ? ((p - rCount) / p * 100) : 0;
+        return {
+            fecha: d.fecha,
+            venta: Object.keys(trendVentasMap).filter(k => k.startsWith(d.fecha)).reduce((sum, k) => sum + trendVentasMap[k], 0),
+            rechazo: Object.keys(trendMap).filter(k => k.startsWith(d.fecha)).reduce((sum, k) => sum + trendMap[k], 0),
+            cumplimiento: c
+        };
+    });
+
+    // Recalculate dynamicVentaBruta from trendFiltered to match date filters exactly
+    
+    const ratio_rechazo_val = dynamicVentaBruta > 0 ? (total_rechazo_val / dynamicVentaBruta * 100) : 0;
+
+    let cdrFiltered = Object.keys(cdrMap)
+        .filter(k => !k.toUpperCase().includes('RECETTA') && k.toLowerCase() !== 'nan')
+        .map(k => ({
+            name: k,
+            venta: cdrVentaMap[k] || 0,
+            rechazo: cdrMap[k]
+        }))
+        .sort((a,b) => b.rechazo - a.rechazo)
+        .slice(0, 10);
+
+    let oficinaFiltered = Object.keys(oficinaMap).filter(k => k.toLowerCase() !== "nan").map(k => ({
+        name: k,
+        venta: oficinaVentaMap[k] || 0,
+        rechazo: oficinaMap[k]
+    })).sort((a,b) => b.rechazo - a.rechazo).slice(0, 10);
+
+    return {
+        total_rechazo_val, ratio_rechazo_val, pedidos_entregados, dynamicVentaBruta, dynamicTotalPedidos,
+        rechazos_totales, rechazos_parciales, cumplimiento_pedidos, rechazo_pedidos_pct,
+        byResponsable, byMotivo, byProducto, byCanal, byCliente, byRespPago, trendFiltered,
+        cdrFiltered, oficinaFiltered
+    };
+}
+
+const abbreviateLabel = (label) => { if (!label) return ''; let s = label.toString().toUpperCase(); s = s.replace(/\s+S\.?A\.?S\.?$/g, '').replace(/\s+L\.?T\.?D\.?A\.?$/g, '').replace(/\s+S\.?A\.?$/g, ''); s = s.replace('DISTRIBUCIONES', 'DIST.'); s = s.replace('DISTRIBUIDORA', 'DIST.'); s = s.replace('COMERCIALIZADORA', 'COMERC.'); s = s.replace('SUPERTIENDAS Y DROGUERIAS', 'SUP. Y DROG.'); s = s.replace('COLOMBIANA DE COMERCIO', 'COL. COMERCIO'); s = s.replace('JERONIMO MARTINS COLOMBIA', 'JERONIMO M.'); s = s.replace('JERONIMO MARTINS', 'JERONIMO M.'); s = s.replace('ALMACENES', 'ALM.'); return s.length > 18 ? s.substring(0, 18) + '...' : s; };
+
+function initCharts() { try {
+    const chartOptions = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+        },
+        datasets: {
+            bar: { maxBarThickness: 20 }
+        }
+    };
+
+
+    // Trend Chart
+    trendChart = new Chart(document.getElementById('trendChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions,
+            plugins: {
+                ...chartOptions.plugins,
+                datalabels: { ...chartOptions.plugins?.datalabels, display: true, clip: false }
+            },
+            layout: { padding: { top: 30 } },
+            scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                y: {
+                    type: 'linear', display: true, position: 'left',
+                    title: { display: true, text: 'Millones', color: '#64748b' },
+                    ticks: { color: '#64748b', callback: (value) => '$' + (value/1e6).toLocaleString('en-US', {maximumFractionDigits: 0}) },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                y1: {
+                    type: 'linear', display: true, position: 'right',
+                    ticks: { color: '#1e3a8a', callback: (value) => value.toFixed(2) + '%' },
+                    grid: { drawOnChartArea: false }
+                }
+            },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('fecha', (trendChart.data.originalLabels || trendChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default'
+        }
+    });
+
+    // CDR Chart
+    cdrChart = new Chart(document.getElementById('cdrChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('cdr', (cdrChart.data.originalLabels || cdrChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Oficina Chart
+    oficinaChart = new Chart(document.getElementById('oficinaChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('oficina', (oficinaChart.data.originalLabels || oficinaChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Motivo Chart
+    motivoChart = new Chart(document.getElementById('motivoChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('motivo', (motivoChart.data.originalLabels || motivoChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 12 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#94a3b8' }, grid: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Producto Chart
+    productoChart = new Chart(document.getElementById('productoChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('producto', (productoChart.data.originalLabels || productoChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Canal Chart
+    canalChart = new Chart(document.getElementById('canalChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('canal', (canalChart.data.originalLabels || canalChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Cliente Chart
+    clienteChart = new Chart(document.getElementById('clienteChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('cliente', (clienteChart.data.originalLabels || clienteChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Responsable Pago Chart
+    responsablePagoChart = new Chart(document.getElementById('responsablePagoChart_dev').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+            ...chartOptions, indexAxis: 'y', layout: { padding: { right: 120 } },
+            onClick: (e, elements) => {
+                if(elements[0]) toggleFilter('resp_pago', (responsablePagoChart.data.originalLabels || responsablePagoChart.data.labels)[elements[0].index]);
+            },
+            onHover: (e, el) => e.native.target.style.cursor = el[0] ? 'pointer' : 'default',
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: '#64748b', font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 4, clip: false }
+            },
+            scales: { x: { display: false }, y: { ticks: { color: '#60a5fa', font: { weight: '700', size: 12 } }, grid: { display: false }, border: { display: false }, afterFit: function(scale) { scale.width = 140; } } }
+        }
+    });
+
+    // Añadir soporte nativo para clics en las etiquetas del eje Y (izquierdo)
+    function addNativeLabelClick(chartId, chartInstance, filterKey) {
+        const canvas = document.getElementById(chartId);
+        
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            if (chartInstance.chartArea && x <= chartInstance.chartArea.left) {
+                const yAxis = chartInstance.scales.y;
+                if (y >= yAxis.top && y <= yAxis.bottom) {
+                    let idx = -1;
+                    if (typeof yAxis.getValueForPixel === 'function') {
+                        idx = yAxis.getValueForPixel(y);
+                    } else {
+                        const rowHeight = (yAxis.bottom - yAxis.top) / Math.max(1, chartInstance.data.labels.length);
+                        idx = Math.floor((y - yAxis.top) / rowHeight);
+                    }
+                    if (idx >= 0 && idx < chartInstance.data.labels.length) {
+                        toggleFilter(filterKey, (chartInstance.data.originalLabels || chartInstance.data.labels)[idx]);
+                    }
+                }
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (chartInstance.chartArea && x <= chartInstance.chartArea.left) {
+                const yAxis = chartInstance.scales.y;
+                if (y >= yAxis.top && y <= yAxis.bottom) {
+                    canvas.style.cursor = 'pointer';
+                    return;
+                }
+            }
+            // Let ChartJS hover handle the rest, but we reset if needed
+            // Actually ChartJS will override this immediately for the chart area.
+        });
+    }
+
+    addNativeLabelClick('motivoChart', motivoChart, 'motivo');
+    addNativeLabelClick('productoChart', productoChart, 'producto');
+    addNativeLabelClick('canalChart', canalChart, 'canal');
+    addNativeLabelClick('clienteChart', clienteChart, 'cliente');
+    addNativeLabelClick('responsablePagoChart', responsablePagoChart, 'resp_pago');
+    addNativeLabelClick('cdrChart', cdrChart, 'cdr');
+    addNativeLabelClick('oficinaChart', oficinaChart, 'oficina');
+} catch(err) { document.body.innerHTML = '<div style="color:white;background:red;font-size:24px;padding:20px;z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%">' + err.stack + '</div>'; console.error(err); }
+}
+
+function updateDashboard() { try {
+    const hasFilters = Object.values(currentFilters).some(v => v !== null);
+    const clearBtn = document.getElementById('clearFiltersBtn_dev');
+    if (hasFilters) {
+        clearBtn.style.opacity = '1';
+        clearBtn.style.cursor = 'pointer';
+    } else {
+        clearBtn.style.opacity = '0.5';
+        clearBtn.style.cursor = 'not-allowed';
+    }
+    const aggBase = aggregateData(getFilteredRechazos(), getFilteredVentas());
+
+    const aggResponsable = currentFilters.responsable ? aggregateData(getFilteredRechazos('responsable'), getFilteredVentas('responsable')) : aggBase;
+    const aggMotivo = currentFilters.motivo ? aggregateData(getFilteredRechazos('motivo'), getFilteredVentas('motivo')) : aggBase;
+    const aggProducto = currentFilters.producto ? aggregateData(getFilteredRechazos('producto'), getFilteredVentas('producto')) : aggBase;
+    const aggCanal = currentFilters.canal ? aggregateData(getFilteredRechazos('canal'), getFilteredVentas('canal')) : aggBase;
+    const aggCliente = currentFilters.cliente ? aggregateData(getFilteredRechazos('cliente'), getFilteredVentas('cliente')) : aggBase;
+    const aggRespPago = currentFilters.resp_pago ? aggregateData(getFilteredRechazos('resp_pago'), getFilteredVentas('resp_pago')) : aggBase;
+    const aggCdr = currentFilters.cdr ? aggregateData(getFilteredRechazos('cdr'), getFilteredVentas('cdr')) : aggBase;
+    const aggOficina = currentFilters.oficina ? aggregateData(getFilteredRechazos('oficina'), getFilteredVentas('oficina')) : aggBase;
+
+    // Animation helper for numbers
+    const animateKpi = (id, newValue, formatFn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const startValue = parseFloat(el.getAttribute('data-raw')) || 0;
+        el.setAttribute('data-raw', newValue);
+        
+        let startTimestamp = null;
+        const duration = 800; // match chart animation
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const current = startValue + progress * (newValue - startValue);
+            el.innerHTML = formatFn(current);
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    };
+
+    // Update KPIs using aggBase
+    animateKpi('kpi-venta-bruta_dev', aggBase.dynamicVentaBruta, formatCurrency);
+    animateKpi('kpi-total-pedidos_dev', aggBase.dynamicTotalPedidos || 0, formatNumber);
+    animateKpi('kpi-ratio_dev', aggBase.ratio_rechazo_val, v => v.toFixed(2) + ' %');
+    animateKpi('kpi-rechazo-val_dev', aggBase.total_rechazo_val, formatCurrency);
+    animateKpi('kpi-entregados_dev', aggBase.pedidos_entregados, formatNumber);
+    animateKpi('kpi-rechazos-total_dev', aggBase.rechazos_totales, formatNumber);
+    animateKpi('kpi-rechazos-parciales_dev', aggBase.rechazos_parciales, formatNumber);
+
+    // Percentage of Participation
+    const baseTotal = (aggBase.dynamicTotalPedidos && aggBase.dynamicTotalPedidos > 0) ? aggBase.dynamicTotalPedidos : 1;
+    const entregadosPct = (aggBase.pedidos_entregados / baseTotal) * 100;
+    const rechazosTotalesPct = (aggBase.rechazos_totales / baseTotal) * 100;
+    const rechazosParcialesPct = (aggBase.rechazos_parciales / baseTotal) * 100;
+
+    animateKpi('kpi-entregados-pct_dev', entregadosPct, v => v.toFixed(2) + ' %');
+    animateKpi('kpi-rechazos-total-pct_dev', rechazosTotalesPct, v => v.toFixed(2) + ' %');
+    animateKpi('kpi-rechazos-parciales-pct_dev', rechazosParcialesPct, v => v.toFixed(2) + ' %');
+
+    animateKpi('kpi-cumplimiento-pct_dev', aggBase.cumplimiento_pedidos, v => v.toFixed(1) + ' %');
+    animateKpi('kpi-rechazo-pct_dev', aggBase.rechazo_pedidos_pct, v => v.toFixed(1) + ' %');
+
+    let aggTrend = aggregateData(getFilteredRechazos('fecha'), getFilteredVentas('fecha'));
+    let finalTrendData = aggTrend.trendFiltered;
+
+    const meses = {
+        '01': 'Enero', '02': 'Febrero', '03': 'Marzo', '04': 'Abril',
+        '05': 'Mayo', '06': 'Junio', '07': 'Julio', '08': 'Agosto',
+        '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
+    };
+    const formatMes = (fechaStr) => {
+        const parts = fechaStr.split('-');
+        if(parts.length === 2 && meses[parts[1]]) return meses[parts[1]];
+        return fechaStr;
+    };
+
+    // Update Trend
+    trendChart.data.labels = finalTrendData.map(d => formatMes(d.fecha));
+    trendChart.data.datasets = [
+        {
+            type: 'bar',
+            label: 'Venta Bruta', data: finalTrendData.map(d => d.venta),
+            maxBarThickness: 60,
+            backgroundColor: '#e5e7eb',
+            borderColor: '#d1d5db', borderWidth: 1,
+            borderRadius: 0,
+            datalabels: {
+                display: (context) => context.chart.data.labels.length <= 15,
+                color: '#4b5563', anchor: 'start', align: 'top',
+                font: { size: 10 },
+                formatter: (value) => '$' + (value/1e6).toLocaleString('en-US', {maximumFractionDigits: 0})
+            }
+        },
+        {
+            type: 'line',
+            label: '% Rechazo', data: finalTrendData.map(d => d.venta > 0 ? (d.rechazo / d.venta * 100) : 0),
+            yAxisID: 'y1',
+            borderColor: '#1e3a8a', backgroundColor: 'rgba(30, 58, 138, 0.1)', borderWidth: 2, tension: 0, fill: false,
+            pointRadius: 0,
+            pointBackgroundColor: '#1e3a8a',
+            datalabels: {
+                display: (context) => context.chart.data.labels.length <= 15,
+                color: '#1e3a8a', anchor: 'center', align: 'top', offset: 6,
+                font: { size: 11, weight: 'bold' },
+                formatter: (value) => value.toFixed(2) + '%'
+            }
+        }
+    ];
+    trendChart.update();
+
+    // Table
+    const tbody = document.querySelector('#trendTable_dev tbody');
+    if (tbody) {
+        tbody.innerHTML = '';
+        finalTrendData.forEach(d => {
+            const ratio = d.venta > 0 ? (d.rechazo / d.venta * 100).toFixed(2) + '%' : '0.00%';
+            const prevMonthVal = d.venta;
+            
+              let effChangeHtml = `<span style="color:#10b981; font-weight:700;">${(d.cumplimiento || 0).toFixed(2)}%</span>`;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${formatMes(d.fecha)}</td>
+                <td style="text-align:right">$ ${Math.round(d.venta).toLocaleString('es-CO')}</td>
+                <td style="text-align:right; color:#f87171">$ ${Math.round(d.rechazo).toLocaleString('es-CO')}</td>
+                <td style="text-align:right">${ratio}</td>
+                <td style="text-align:right">${effChangeHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    lucide.createIcons();
+
+    // Update Motivo (Causales)
+    motivoChart.data.originalLabels = aggMotivo.byMotivo.map(d => d.name); motivoChart.data.labels = aggMotivo.byMotivo.map(d => d.name).map(abbreviateLabel);
+    motivoChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggMotivo.byMotivo.map(d => d.value),
+        backgroundColor: aggMotivo.byMotivo.map(d => {
+            if(currentFilters.motivo && d.name !== currentFilters.motivo) return 'rgba(148,163,184,0.3)';
+            if (d.responsable === 'COMERCIAL' || d.responsable === 'VENTAS') return '#ef4444';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    motivoChart.options.plugins.datalabels.formatter = (value, context) => {
+        const pct = aggMotivo.total_rechazo_val > 0 ? ((value / aggMotivo.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        return formatMillions(value) + ' | ' + pct;
+    };
+    motivoChart.update();
+
+    // Update Responsable Stacked Bar
+    const comercialData = aggResponsable.byResponsable.find(d => d.name === 'COMERCIAL' || d.name === 'VENTAS') || {value: 0};
+    const logisticaData = aggResponsable.byResponsable.find(d => d.name === 'LOGISTICA') || {value: 0};
+    const totalResp = comercialData.value + logisticaData.value;
+    
+    const comercialPct = totalResp > 0 ? (comercialData.value / totalResp * 100) : 0;
+    const logisticaPct = totalResp > 0 ? (logisticaData.value / totalResp * 100) : 0;
+    
+    document.getElementById('resp-comercial-pct_dev').innerText = comercialPct.toFixed(1) + '%';
+    document.getElementById('resp-logistica-pct_dev').innerText = logisticaPct.toFixed(1) + '%';
+    document.getElementById('bar-comercial_dev').style.width = comercialPct + '%';
+    document.getElementById('bar-logistica_dev').style.width = logisticaPct + '%';
+    
+    if (currentFilters.responsable) {
+        if (currentFilters.responsable === 'LOGISTICA') {
+            document.getElementById('bar-comercial_dev').style.opacity = '0.2';
+            document.getElementById('bar-logistica_dev').style.opacity = '1';
+        } else {
+            document.getElementById('bar-comercial_dev').style.opacity = '1';
+            document.getElementById('bar-logistica_dev').style.opacity = '0.2';
+        }
+    } else {
+        document.getElementById('bar-comercial_dev').style.opacity = '1';
+        document.getElementById('bar-logistica_dev').style.opacity = '1';
+    }
+
+    // Update Producto
+    productoChart.data.originalLabels = aggProducto.byProducto.map(d => d.name); productoChart.data.labels = aggProducto.byProducto.map(d => d.name).map(abbreviateLabel);
+    productoChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggProducto.byProducto.map(d => d.value),
+        backgroundColor: aggProducto.byProducto.map(d => {
+            if(currentFilters.producto && d.name !== currentFilters.producto) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6'; // blue
+        }),
+        borderRadius: 4
+    }];
+    productoChart.options.plugins.datalabels.formatter = (value, context) => {
+        const pct = aggProducto.total_rechazo_val > 0 ? ((value / aggProducto.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const units = aggProducto.byProducto[context.dataIndex].units || 0;
+        return `${formatNumber(Math.round(units))} und | ` + formatMillions(value) + ' | ' + pct;
+    };
+    productoChart.update();
+
+    // Update Canal
+    canalChart.data.originalLabels = aggCanal.byCanal.map(d => d.name); canalChart.data.labels = aggCanal.byCanal.map(d => d.name).map(abbreviateLabel);
+    canalChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggCanal.byCanal.map(d => d.value),
+        backgroundColor: aggCanal.byCanal.map(d => {
+            if(currentFilters.canal && d.name !== currentFilters.canal) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    canalChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggCanal.byCanal[context.dataIndex];
+        const pct = aggCanal.total_rechazo_val > 0 ? ((value / aggCanal.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    canalChart.update();
+
+    // Update Cliente
+    clienteChart.data.originalLabels = aggCliente.byCliente.map(d => d.name); clienteChart.data.labels = aggCliente.byCliente.map(d => d.name).map(abbreviateLabel);
+    clienteChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggCliente.byCliente.map(d => d.value),
+        backgroundColor: aggCliente.byCliente.map(d => {
+            if(currentFilters.cliente && d.name !== currentFilters.cliente) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    clienteChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggCliente.byCliente[context.dataIndex];
+        const pct = aggCliente.total_rechazo_val > 0 ? ((value / aggCliente.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    clienteChart.update();
+
+    // Update Resp Pago
+    responsablePagoChart.data.originalLabels = aggRespPago.byRespPago.map(d => d.name); responsablePagoChart.data.labels = aggRespPago.byRespPago.map(d => d.name).map(abbreviateLabel);
+    responsablePagoChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggRespPago.byRespPago.map(d => d.value),
+        backgroundColor: aggRespPago.byRespPago.map(d => {
+            if(currentFilters.resp_pago && d.name !== currentFilters.resp_pago) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    responsablePagoChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggRespPago.byRespPago[context.dataIndex];
+        const pct = aggRespPago.total_rechazo_val > 0 ? ((value / aggRespPago.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    responsablePagoChart.update();
+
+    // Update CDR
+    cdrChart.data.originalLabels = aggCdr.cdrFiltered.map(d => d.name); cdrChart.data.labels = aggCdr.cdrFiltered.map(d => d.name);
+    cdrChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggCdr.cdrFiltered.map(d => d.rechazo),
+        backgroundColor: aggCdr.cdrFiltered.map(d => {
+            if(currentFilters.cdr && d.name !== currentFilters.cdr) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    cdrChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggCdr.cdrFiltered[context.dataIndex];
+        const pct = aggCdr.total_rechazo_val > 0 ? ((value / aggCdr.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = (d && d.venta > 0) ? ((value / d.venta) * 100).toFixed(1) + '%' : '0.0%';
+        return pct + ' ' + ratio;
+    };
+    cdrChart.update();
+
+    // Update Oficina
+    oficinaChart.data.originalLabels = aggOficina.oficinaFiltered.map(d => d.name); oficinaChart.data.labels = aggOficina.oficinaFiltered.map(d => d.name);
+    oficinaChart.data.datasets = [{
+        label: 'Devolución ($)', data: aggOficina.oficinaFiltered.map(d => d.rechazo),
+        backgroundColor: aggOficina.oficinaFiltered.map(d => {
+            if(currentFilters.oficina && d.name !== currentFilters.oficina) return 'rgba(148,163,184,0.3)';
+            return '#3b82f6';
+        }),
+        borderRadius: 4
+    }];
+    oficinaChart.options.plugins.datalabels.formatter = (value, context) => {
+        const d = aggOficina.oficinaFiltered[context.dataIndex];
+        const pct = aggOficina.total_rechazo_val > 0 ? ((value / aggOficina.total_rechazo_val) * 100).toFixed(1) + '%' : '0%';
+        const ratio = d.venta > 0 ? ((value / d.venta) * 100).toFixed(1) + '%' : 'N/A';
+        return pct + ' ' + ratio;
+    };
+    oficinaChart.update();;
+} catch(err) { document.body.innerHTML = '<div style="color:white;background:red;font-size:24px;padding:20px;z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%">' + err.stack + '</div>'; console.error(err); }
+}
+
+function updateChartTheme() {
+    const isLight = document.body.getAttribute('data-theme') === 'light';
+    const textColor = isLight ? '#475569' : '#94a3b8';
+    const dataLabelColor = isLight ? '#0f172a' : '#ffffff';
+    const gridColor = isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+
+    const charts = [trendChart, motivoChart, productoChart, canalChart, clienteChart, responsablePagoChart, cdrChart, oficinaChart];
+    charts.forEach(chart => {
+        if (!chart) return;
+        if (chart.options.plugins?.legend?.labels) {
+            chart.options.plugins.legend.labels.color = textColor;
+        }
+        if (chart !== trendChart && chart.options.plugins?.datalabels) {
+            chart.options.plugins.datalabels.color = dataLabelColor;
+        }
+        if (chart.options.scales?.x) {
+            if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = textColor;
+            if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
+        }
+        if (chart !== trendChart && chart.options.scales?.y) {
+            if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = textColor;
+            if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;
+        }
+        chart.update();
+    });
+}
+
+})();
+</script>
+</body>
+</html>
