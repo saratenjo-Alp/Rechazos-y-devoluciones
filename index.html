@@ -917,7 +917,7 @@ body {
 
       async function loadCompressedData() {
           try {
-              const resp = await fetch('data.json.gz?v=' + Date.now());
+              const resp = await fetch('data.json.gz');
               if (!resp.ok) throw new Error('No se pudo cargar data.json.gz');
               const ds = new DecompressionStream('gzip');
               const decompressedStream = resp.body.pipeThrough(ds);
